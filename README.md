@@ -1,6 +1,6 @@
-# LDFRS (PowerShell script) v0.5.5
-##### this is for Malwarebytes Windows Firewall Control
-##### you can make this for any firewall though
+# LDFRS (PowerShell script) v0.5.6
+##### this is for Malwarebytes Windows Firewall Control (you can make this for any firewall though)
+##### change [SERVER PINGS] RAddr='LocalSubnet'; to RAddr='Any'; to actually ping game servers*
 ## what to do:
 ##### use [Registry-Tweaks-Refresh](https://github.com/smo0ths/Registry-Tweaks-Refresh.bat) and [My-Network-Adaptor-Settings](https://github.com/smo0ths/My-Network-Adaptor-Settings) with this
 #
@@ -19,15 +19,19 @@
 $patterns='*✔️*','*✖*';
 Get-NetFirewallRule -DisplayName $patterns -EA 0 | ? { $_.Group -eq 'Windows Firewall Control' -or [string]::IsNullOrWhiteSpace($_.Group) } | Remove-NetFirewallRule
 $rules = @(
-@{Name='✔️ Allow DHCPv4 INBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='Any';LAddr='Any';LPort='Any';RPort='67-68';Action='Allow';Profile='Any';Direction='Inbound'},
-@{Name='✔️ Allow DHCPv4 OUTBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='Any';LAddr='Any';LPort='Any';RPort='67';Action='Allow';Profile='Any';Direction='Outbound'},
-@{Name='✔️ Allow DHCPv6 INBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='Any';LAddr='Any';LPort='Any';RPort='546-547';Action='Allow';Profile='Any';Direction='Inbound'},
-@{Name='✔️ Allow DHCPv6 OUTBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='Any';LAddr='Any';LPort='Any';RPort='547';Action='Allow';Profile='Any';Direction='Outbound'},
-@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv4 INBOUND';Program='System';Protocol='1';Action='Allow';Profile='Any';Direction='Inbound';IcmpType='0'},
-@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv4 OUTBOUND';Program='System';Protocol='1';Action='Allow';Profile='Any';Direction='Outbound';IcmpType='8'},
-@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv6 INBOUND';Program='System';Protocol='58';Action='Allow';Profile='Any';Direction='Inbound';IcmpType='129'},
-@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv6 OUTBOUND';Program='System';Protocol='58';Action='Allow';Profile='Any';Direction='Outbound';IcmpType='128'},
+@{Name='✔️ Allow DHCPv4 INBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='LocalSubnet';LAddr='Any';LPort='68';RPort='67';Action='Allow';Profile='Any';Direction='Inbound'},
+@{Name='✔️ Allow DHCPv4 OUTBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='Any';LAddr='Any';LPort='68';RPort='67';Action='Allow';Profile='Any';Direction='Outbound'},
+@{Name='✔️ Allow DHCPv6 INBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='LocalSubnet';LAddr='Any';LPort='546';RPort='547';Action='Allow';Profile='Any';Direction='Inbound'},
+@{Name='✔️ Allow DHCPv6 OUTBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='Any';LAddr='Any';LPort='546';RPort='547';Action='Allow';Profile='Any';Direction='Outbound'},
+@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv4 INBOUND';Program='System';Protocol='1';RAddr='LocalSubnet';Action='Allow';Profile='Any';Direction='Inbound';IcmpType='0'},
+@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv4 OUTBOUND';Program='System';Protocol='1';RAddr='LocalSubnet';Action='Allow';Profile='Any';Direction='Outbound';IcmpType='8'},
+@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv6 INBOUND';Program='System';Protocol='58';RAddr='LocalSubnet';Action='Allow';Profile='Any';Direction='Inbound';IcmpType='129'},
+@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv6 OUTBOUND';Program='System';Protocol='58';RAddr='LocalSubnet';Action='Allow';Profile='Any';Direction='Outbound';IcmpType='128'},
 @{Name='✔️ Allow/Block netprofm';Program='C:\Windows\System32\svchost.exe';Service='netprofm';Protocol='TCP';RPort='80';Action='Allow';Profile='Any';Direction='Outbound'},
+@{Name='✔️ [FIREFOX] INBOUND';Program='C:\program files\mozilla firefox\firefox.exe';Protocol='Any';Action='Block';Profile='Any';Direction='Inbound'},
+@{Name='✔️ [FIREFOX] OUTBOUND';Program='C:\program files\mozilla firefox\firefox.exe';Protocol='UDP';RPort='443';Action='Block';Profile='Any';Direction='Outbound'},
+@{Name='✔️ [FIREFOX] OUTBOUND';Program='C:\program files\mozilla firefox\firefox.exe';Protocol='TCP';RPort='443';Action='Allow';Profile='Any';Direction='Outbound'},
+@{Name='✔️ [FIREFOX] OUTBOUND';Program='C:\program files\mozilla firefox\firefox.exe';Protocol='TCP';RPort='80';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ Allow/Block iphlpsvc';Program='C:\Windows\System32\svchost.exe';Service='iphlpsvc';Protocol='UDP';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [ALLOW/ENABLE TO UPDATE WINDOWS] Allow/Block Everything OUTBOUND TCP/443 (HTTPS)';Program='Any';Service='Any';Protocol='TCP';RPort='443';Action='Block';Profile='Any';Direction='Outbound';Enabled='False'},
 @{Name='✔️ [ALLOW/ENABLE TO UPDATE WINDOWS] Allow/Block Everything OUTBOUND TCP/80 (HTTP)';Program='Any';Service='Any';Protocol='TCP';RPort='80';Action='Block';Profile='Any';Direction='Outbound';Enabled='False'},
@@ -87,6 +91,7 @@ $rules = @(
 @{Name='✖ [BLOCK IF NOT USING SERVICE] wmiApSrv';Program='C:\Windows\System32\svchost.exe';Service='wmiApSrv';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING SERVICE] WpnService';Program='C:\Windows\System32\svchost.exe';Service='WpnService';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING] LanmanServer SMB INBOUND';Program='C:\Windows\System32\svchost.exe';Service='LanmanServer';Protocol='Any';Action='Block';Profile='Any';Direction='Inbound'},
+@{Name='✖ [BLOCK IF NOT USING] LanmanServer SMB OUTBOUND';Program='C:\Windows\System32\svchost.exe';Service='LanmanServer';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING] TermService RDP INBOUND';Program='C:\Windows\System32\svchost.exe';Service='TermService';Protocol='Any';Action='Block';Profile='Any';Direction='Inbound'},
 @{Name='✖ [BLOCK IF NOT USING] TermService RDP OUTBOUND';Program='C:\Windows\System32\svchost.exe';Service='TermService';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING] WinRM INBOUND';Program='C:\Windows\System32\svchost.exe';Service='WinRM';Protocol='Any';Action='Block';Profile='Any';Direction='Inbound'},
@@ -116,7 +121,7 @@ foreach($r in $rules){
         Protocol    = $r.Protocol
         Profile     = $r.Profile
         Enabled     = 'True'
-        Group       = ''
+        Group       = 'Windows Firewall Control'
     }
     if($r.Program){ $p.Program = $r.Program }
     if($r.Service){ $p.Service = $r.Service }
@@ -167,7 +172,7 @@ foreach($exe in $targets){
     $rule = New-NetFirewallRule -DisplayName "✖ [BLOCK IF NOT USING NVIDIA] $([IO.Path]::GetFileName($exe))" `
       -Direction Outbound -Action Block -Program $exe `
       -Protocol Any -LocalPort Any -RemotePort Any -Profile Any -Enabled True `
-      -Group ""
+      -Group "Windows Firewall Control"
     "SUCCESS: $exe" >> $log
   }catch{
     "FAILED: $exe $($_.Exception.Message)" >> $log
@@ -185,7 +190,7 @@ foreach($exe in $targets){
     $rule = New-NetFirewallRule -DisplayName "✖ [BLOCK IF NOT USING NVIDIA] $([IO.Path]::GetFileName($exe))" `
       -Direction Outbound -Action Block -Program $exe `
       -Protocol Any -LocalPort Any -RemotePort Any -Profile Any -Enabled True `
-      -Group ""
+      -Group "Windows Firewall Control"
     "SUCCESS: $exe" >> $log
   }catch{
     "FAILED: $exe $($_.Exception.Message)" >> $log
