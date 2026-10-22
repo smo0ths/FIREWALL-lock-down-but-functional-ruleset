@@ -9,7 +9,7 @@
 * ##### Notifications: *check display, set close notification to 999, default advanced notifications settings is fine*
 * ##### Options: *check shell/start*
 * ##### Rules: *check outbound/domain/private/public*
-* ##### Security: *uncheck secure profile and delete unauthorized groups (press - on them)*
+* ##### Security: *check secure profile/secure rules(with disable unauthorized rules checked) and remove unauthorized groups or delete/change/add rules you want(in rules panel) to Windows Firewall Control (invisible groups added from progs is why i use disable unauthorized rules)
 * ##### Rules Panel: *open and block/enable auto added rules from windows or programs*
 #
 ## copy/paste in PowerShell:
