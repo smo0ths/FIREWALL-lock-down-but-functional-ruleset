@@ -1,4 +1,4 @@
-# LDFRS (PowerShell script) v0.5.6
+# LDFRS (PowerShell script) v0.5.7
 ##### this is for Malwarebytes Windows Firewall Control (you can make this for any firewall though)
 ##### change [SERVER PINGS] RAddr='LocalSubnet'; to RAddr='Any'; to actually ping game servers*
 ## what to do:
@@ -14,7 +14,7 @@
 #
 ## copy/paste in PowerShell:
 #
-```python
+
 # lock‑down but functional ruleset LDFRS (PowerShell script)
 $patterns='*✔️*','*✖*';
 Get-NetFirewallRule -DisplayName $patterns -EA 0 | ? { $_.Group -eq 'Windows Firewall Control' -or [string]::IsNullOrWhiteSpace($_.Group) } | Remove-NetFirewallRule
@@ -23,10 +23,10 @@ $rules = @(
 @{Name='✔️ Allow DHCPv4 OUTBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='Any';LAddr='Any';LPort='68';RPort='67';Action='Allow';Profile='Any';Direction='Outbound'},
 @{Name='✔️ Allow DHCPv6 INBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='LocalSubnet';LAddr='Any';LPort='546';RPort='547';Action='Allow';Profile='Any';Direction='Inbound'},
 @{Name='✔️ Allow DHCPv6 OUTBOUND';Program='C:\Windows\System32\svchost.exe';Service='Dhcp';Protocol='UDP';RAddr='Any';LAddr='Any';LPort='546';RPort='547';Action='Allow';Profile='Any';Direction='Outbound'},
-@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv4 INBOUND';Program='System';Protocol='1';RAddr='LocalSubnet';Action='Allow';Profile='Any';Direction='Inbound';IcmpType='0'},
-@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv4 OUTBOUND';Program='System';Protocol='1';RAddr='LocalSubnet';Action='Allow';Profile='Any';Direction='Outbound';IcmpType='8'},
-@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv6 INBOUND';Program='System';Protocol='58';RAddr='LocalSubnet';Action='Allow';Profile='Any';Direction='Inbound';IcmpType='129'},
-@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv6 OUTBOUND';Program='System';Protocol='58';RAddr='LocalSubnet';Action='Allow';Profile='Any';Direction='Outbound';IcmpType='128'},
+@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv4 Echo Reply INBOUND';Protocol='1';RAddr='Any';Action='Allow';Profile='Any';Direction='Inbound';IcmpType='0'},
+@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv4 Echo Request OUTBOUND';Protocol='1';RAddr='Any';Action='Allow';Profile='Any';Direction='Outbound';IcmpType='8'},
+@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv6 Echo Reply INBOUND';Protocol='58';RAddr='Any';Action='Allow';Profile='Any';Direction='Inbound';IcmpType='129'},
+@{Name='✔️ [SERVER PINGS] Allow/Block ICMPv6 Echo Request OUTBOUND';Protocol='58';RAddr='Any';Action='Allow';Profile='Any';Direction='Outbound';IcmpType='128'},
 @{Name='✔️ Allow/Block netprofm';Program='C:\Windows\System32\svchost.exe';Service='netprofm';Protocol='TCP';RPort='80';Action='Allow';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [FIREFOX] INBOUND';Program='C:\program files\mozilla firefox\firefox.exe';Protocol='Any';Action='Block';Profile='Any';Direction='Inbound'},
 @{Name='✔️ [FIREFOX] OUTBOUND';Program='C:\program files\mozilla firefox\firefox.exe';Protocol='UDP';RPort='443';Action='Block';Profile='Any';Direction='Outbound'},
@@ -41,18 +41,19 @@ $rules = @(
 @{Name='✔️ Allow/Block Dnscache OUTBOUND UDP/443 (HTTPS)';Program='C:\Windows\System32\svchost.exe';Service='Dnscache';Protocol='UDP';RPort='443';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ Allow/Block Dnscache INBOUND UDP/5353 (mDNS)';Program='C:\Windows\System32\svchost.exe';Service='Dnscache';Protocol='UDP';RPort='5353';Action='Block';Profile='Any';Direction='Inbound'},
 @{Name='✔️ Allow/Block Dnscache OUTBOUND UDP/5353 (mDNS)';Program='C:\Windows\System32\svchost.exe';Service='Dnscache';Protocol='UDP';RPort='5353';Action='Block';Profile='Any';Direction='Outbound'},
+@{Name='✔️ [FOR ANTI-CHEATS] CryptSvc (SERVICE/UPDATES/CERTS)';Program='C:\Windows\System32\svchost.exe';Service='CryptSvc';Protocol='Any';Action='Allow';Profile='Any';Direction='Outbound'},
+@{Name='✔️ [FOR ANTI-CHEATS] W32Time';Program='C:\Windows\System32\svchost.exe';Service='W32Time';Protocol='Any';Action='Allow';Profile='Any';Direction='Outbound'},
+@{Name='✔️ [XBOX/MICROSOFT LOGINS] TokenBroker (SERVICE/IDENTITY/LICENSING)';Program='C:\Windows\System32\svchost.exe';Service='TokenBroker';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
+@{Name='✔️ [XBOX/MICROSOFT LOGINS] wlidsvc (SERVICE/IDENTITY/LICENSING)';Program='C:\Windows\System32\svchost.exe';Service='wlidsvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] BITS (SERVICE/UPDATES/CERTS)';Program='C:\Windows\System32\svchost.exe';Service='BITS';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] ClipSVC (SERVICE/IDENTITY/LICENSING)';Program='C:\Windows\System32\svchost.exe';Service='ClipSVC';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
-@{Name='✔️ [BLOCK IF NOT USING SERVICE] CryptSvc (SERVICE/UPDATES/CERTS)';Program='C:\Windows\System32\svchost.exe';Service='CryptSvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] DoSvc (SERVICE/UPDATES)';Program='C:\Windows\System32\svchost.exe';Service='DoSvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] InstallService (SERVICE/UPDATES)';Program='C:\Windows\System32\svchost.exe';Service='InstallService';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] LicenseManager (SERVICE/IDENTITY/LICENSING)';Program='C:\Windows\System32\svchost.exe';Service='LicenseManager';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] OneSyncSvc (SERVICE/IDENTITY/LICENSING)';Program='C:\Windows\System32\svchost.exe';Service='OneSyncSvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] sppsvc (SERVICE/UPDATES/CERTS)';Program='C:\Windows\System32\svchost.exe';Service='sppsvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
-@{Name='✔️ [BLOCK IF NOT USING SERVICE] TokenBroker (SERVICE/IDENTITY/LICENSING)';Program='C:\Windows\System32\svchost.exe';Service='TokenBroker';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] UsoSvc (SERVICE/UPDATES)';Program='C:\Windows\System32\svchost.exe';Service='UsoSvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] WaaSMedicSvc (SERVICE/UPDATE HELPER)';Program='C:\Windows\System32\svchost.exe';Service='WaaSMedicSvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
-@{Name='✔️ [BLOCK IF NOT USING SERVICE] wlidsvc (SERVICE/IDENTITY/LICENSING)';Program='C:\Windows\System32\svchost.exe';Service='wlidsvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✔️ [BLOCK IF NOT USING SERVICE] wuauserv (SERVICE/UPDATES/CERTS)';Program='C:\Windows\System32\svchost.exe';Service='wuauserv';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING SERVICE] appmodel';Program='C:\Windows\System32\svchost.exe';Service='appmodel';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING SERVICE] AppReadiness';Program='C:\Windows\System32\svchost.exe';Service='AppReadiness';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
@@ -81,7 +82,6 @@ $rules = @(
 @{Name='✖ [BLOCK IF NOT USING SERVICE] TimeBrokerSvc';Program='C:\Windows\System32\svchost.exe';Service='TimeBrokerSvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING SERVICE] UdkSvcGroup';Program='C:\Windows\System32\svchost.exe';Service='UdkSvcGroup';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING SERVICE] UnistackSvcGroup';Program='C:\Windows\System32\svchost.exe';Service='UnistackSvcGroup';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
-@{Name='✖ [BLOCK IF NOT USING SERVICE] W32Time';Program='C:\Windows\System32\svchost.exe';Service='W32Time';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING SERVICE] WdiSystemHost';Program='C:\Windows\System32\svchost.exe';Service='WdiSystemHost';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING SERVICE] WerSvc';Program='C:\Windows\System32\svchost.exe';Service='WerSvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
 @{Name='✖ [BLOCK IF NOT USING SERVICE] WFDSConMgrSvc';Program='C:\Windows\System32\svchost.exe';Service='WFDSConMgrSvc';Protocol='Any';Action='Block';Profile='Any';Direction='Outbound'},
@@ -196,4 +196,3 @@ foreach($exe in $targets){
     "FAILED: $exe $($_.Exception.Message)" >> $log
   }
 }
-```
